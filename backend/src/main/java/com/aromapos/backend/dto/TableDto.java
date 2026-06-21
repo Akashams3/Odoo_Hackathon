@@ -8,7 +8,7 @@ public class TableDto {
     private Integer id;
 
     @JsonProperty("floorId")
-    private Integer floorId;
+    private Long floorId;
 
     @JsonProperty("tableNumber")
     private String tableNumber;

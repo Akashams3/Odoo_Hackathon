@@ -10,7 +10,8 @@ const CHART_COLORS = [
 
 // Mini bar chart component for hourly sales
 function HourlyBarChart({ data }) {
-  const maxRevenue = Math.max(...data.map(d => d.revenue), 1);
+  const parsedData = data.map(d => ({ ...d, revenue: Number(d.revenue) || 0, orders: Number(d.orders) || 0, hour: Number(d.hour) || 0 }));
+  const maxRevenue = Math.max(...parsedData.map(d => d.revenue), 1);
 
   const hoursLabel = (h) => {
     if (h === 0) return '12am';
@@ -29,7 +30,7 @@ function HourlyBarChart({ data }) {
 
   return (
     <div style={{ display: 'flex', alignItems: 'flex-end', gap: '6px', height: '160px', paddingBottom: '24px', position: 'relative' }}>
-      {data.map((d, i) => {
+      {parsedData.map((d, i) => {
         const pct = (d.revenue / maxRevenue) * 100;
         return (
           <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', height: '100%', justifyContent: 'flex-end' }}>
@@ -38,7 +39,7 @@ function HourlyBarChart({ data }) {
               style={{
                 width: '100%',
                 height: `${Math.max(pct, 4)}%`,
-                background: 'linear-gradient(180deg, var(--primary-coffee) 0%, var(--primary-light) 100%)',
+                background: 'linear-gradient(180deg, var(--primary-coffee) 0%, var(--primary-coffee-light) 100%)',
                 borderRadius: '4px 4px 0 0',
                 transition: 'height 0.4s ease',
                 cursor: 'pointer',

@@ -24,11 +24,11 @@ public class TableService {
         return tableRepository.findAll().stream().map(this::mapToDto).collect(Collectors.toList());
     }
 
-    public List<TableDto> getTablesByFloor(Integer floorId) {
+    public List<TableDto> getTablesByFloor(Long floorId) {
         return tableRepository.findByFloorId(floorId).stream().map(this::mapToDto).collect(Collectors.toList());
     }
 
-    public List<TableDto> suggestTablesForParty(Integer floorId, int partySize) {
+    public List<TableDto> suggestTablesForParty(Long floorId, int partySize) {
         List<RestaurantTable> availableTables = tableRepository.findByFloorIdAndStatus(floorId, "available");
 
         // 1. Try to find a single table that fits perfectly or is slightly larger
@@ -109,7 +109,7 @@ public class TableService {
     }
 
     @Transactional
-    public List<TableDto> saveBatchTablesForFloor(Integer floorId, List<TableDto> tables) {
+    public List<TableDto> saveBatchTablesForFloor(Long floorId, List<TableDto> tables) {
         com.aromapos.backend.model.Floor floor = floorRepository.findById(floorId)
                 .orElseThrow(() -> new IllegalArgumentException("Floor not found"));
 

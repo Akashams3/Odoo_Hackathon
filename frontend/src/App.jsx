@@ -18,7 +18,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   if (!user) return <Navigate to="/login" replace />;
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     // Redirect to appropriate home page for role
-    if (user.role === 'CASHIER') return <Navigate to="/pos" replace />;
+    if (user.role === 'CASHIER' || user.role === 'CUSTOMER') return <Navigate to="/pos" replace />;
     if (user.role === 'KITCHEN') return <Navigate to="/kitchen" replace />;
     return <Navigate to="/admin/analytics" replace />;
   }
@@ -37,7 +37,7 @@ function ProfilePictureEditor({ isOpen, onClose, user, updateProfilePic }) {
     try {
       const res = await fetch(`${API_BASE_URL}/auth/profile`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
         body: JSON.stringify({ username: user.username, profilePic: url })
       });
       if (res.ok) {
@@ -104,7 +104,10 @@ function AdminLayout({ children }) {
   useEffect(() => {
     const checkInactiveCustomers = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/customers/inactive`);
+        const token = localStorage.getItem('token');
+        const res = await fetch(`${API_BASE_URL}/customers/inactive`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
         if (res.ok) {
           const customers = await res.json();
           if (customers.length > 0) {
@@ -124,7 +127,7 @@ function AdminLayout({ children }) {
     try {
       const res = await fetch(`${API_BASE_URL}/customers/send-promo`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
         body: JSON.stringify({ customerId, customMessage })
       });
       if (res.ok) {
@@ -544,7 +547,10 @@ function CustomersPage() {
   useEffect(() => {
     const fetchCustomers = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/customers`);
+        const token = localStorage.getItem('token');
+        const res = await fetch(`${API_BASE_URL}/customers`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
         if (res.ok) setCustomers(await res.json());
       } catch (err) {
         console.error('Error fetching customers:', err);
@@ -565,7 +571,7 @@ function CustomersPage() {
     try {
       const res = await fetch(`${API_BASE_URL}/customers/send-promo`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
         body: JSON.stringify({ customerId: selectedCustomer.id, customMessage })
       });
       if (res.ok) {

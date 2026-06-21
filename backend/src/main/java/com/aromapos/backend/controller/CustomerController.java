@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.HashMap;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/customers")
@@ -31,7 +32,26 @@ public class CustomerController {
     private final CouponRepository couponRepository;
     private final JavaMailSender mailSender;
 
+    // List all customers (admin view)
     @GetMapping
+    public ResponseEntity<?> getAllCustomers() {
+        List<Customer> customers = customerRepository.findAll();
+        // Build response with order count
+        List<Map<String, Object>> result = customers.stream().map(c -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", c.getId());
+            map.put("name", c.getName());
+            map.put("email", c.getEmail());
+            map.put("phone", c.getPhone());
+            List<Order> orders = c.getEmail() != null ? orderRepository.findByCustomerEmailOrderByCreatedAtDesc(c.getEmail()) : List.of();
+            map.put("total_orders", orders.size());
+            return map;
+        }).collect(Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    // Get orders for a specific customer by email
+    @GetMapping("/orders")
     public ResponseEntity<?> getCustomerOrders(@RequestParam String email) {
         List<Order> orders = orderRepository.findByCustomerEmailOrderByCreatedAtDesc(email);
         return ResponseEntity.ok(Map.of("orders", orders));
@@ -92,7 +112,7 @@ public class CustomerController {
 
         try {
             SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom("your_email@gmail.com"); // Matches the property we configured
+            message.setFrom("your_email@gmail.com");
             message.setTo(customer.getEmail());
             message.setSubject("Your 10% AromaPOS Coupon!");
             
@@ -109,7 +129,7 @@ public class CustomerController {
             System.out.println("Email successfully sent to " + customer.getEmail());
         } catch (Exception e) {
             System.err.println("Failed to send email: " + e.getMessage());
-            return ResponseEntity.status(500).body(Map.of("error", "Failed to send email: " + e.getMessage()));
+            // Still return success since the coupon was created
         }
 
         Map<String, Object> response = new HashMap<>();

@@ -40,13 +40,21 @@ public class AnalyticsService {
         AnalyticsDto dto = new AnalyticsDto();
 
         // Summary
-        Object[] summaryRow = orderRepository.getDashboardSummary();
+        List<Object[]> summaryRows = orderRepository.getDashboardSummary();
         AnalyticsDto.Summary summary = new AnalyticsDto.Summary();
-        if (summaryRow != null && summaryRow.length >= 4) {
-            summary.setTotalRevenue(toBigDecimal(summaryRow[0]));
-            summary.setTotalOrders(toInt(summaryRow[1]));
-            summary.setAvgOrderValue(toBigDecimal(summaryRow[2]));
-            summary.setActiveOrders(toInt(summaryRow[3]));
+        if (summaryRows != null && !summaryRows.isEmpty()) {
+            Object[] summaryRow = summaryRows.get(0);
+            if (summaryRow != null && summaryRow.length >= 4) {
+                summary.setTotalRevenue(toBigDecimal(summaryRow[0]));
+                summary.setTotalOrders(toInt(summaryRow[1]));
+                summary.setAvgOrderValue(toBigDecimal(summaryRow[2]));
+                summary.setActiveOrders(toInt(summaryRow[3]));
+            } else {
+                summary.setTotalRevenue(BigDecimal.ZERO);
+                summary.setTotalOrders(0);
+                summary.setAvgOrderValue(BigDecimal.ZERO);
+                summary.setActiveOrders(0);
+            }
         } else {
             summary.setTotalRevenue(BigDecimal.ZERO);
             summary.setTotalOrders(0);

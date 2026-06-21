@@ -22,7 +22,7 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
             "COALESCE(AVG(CASE WHEN status = 'completed' THEN total END), 0) as avgOrderValue, " +
             "COUNT(CASE WHEN status IN ('pending', 'preparing', 'ready') THEN 1 END) as activeOrders " +
             "FROM orders", nativeQuery = true)
-    Object[] getDashboardSummary();
+    List<Object[]> getDashboardSummary();
 
     @Query(value = "SELECT " +
             "DATE_FORMAT(created_at, '%Y-%m-%d') as date, " +

@@ -30,7 +30,7 @@ export default function CustomerProfileModal({ isOpen, onClose, user, updateProf
     try {
       const res = await fetch(`http://localhost:5000/api/auth/profile`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
         body: JSON.stringify({ username: user.username, profilePic: url })
       });
       if (res.ok) {
@@ -43,7 +43,7 @@ export default function CustomerProfileModal({ isOpen, onClose, user, updateProf
       try {
         await fetch(`http://localhost:5000/api/customers/profile`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
           body: JSON.stringify({ name: guestName, email: guestEmail })
         });
       } catch (err) {
@@ -65,7 +65,10 @@ export default function CustomerProfileModal({ isOpen, onClose, user, updateProf
     if (!email) return;
     setLoadingOrders(true);
     try {
-      const res = await fetch(`http://localhost:5000/api/customers?email=${encodeURIComponent(email)}`);
+      const token = localStorage.getItem('token');
+      const res = await fetch(`http://localhost:5000/api/customers/orders?email=${encodeURIComponent(email)}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
       if (res.ok) {
         const data = await res.json();
         setOrders(data.orders || []);

@@ -48,17 +48,17 @@ public class FloorController {
     }
 
     @GetMapping("/{floorId}/tables")
-    public ResponseEntity<List<TableDto>> getTablesForFloor(@PathVariable Integer floorId) {
+    public ResponseEntity<List<TableDto>> getTablesForFloor(@PathVariable Long floorId) {
         return ResponseEntity.ok(tableService.getTablesByFloor(floorId));
     }
 
     @GetMapping("/{floorId}/suggest")
-    public ResponseEntity<List<TableDto>> suggestTables(@PathVariable Integer floorId, @RequestParam int partySize) {
+    public ResponseEntity<List<TableDto>> suggestTables(@PathVariable Long floorId, @RequestParam int partySize) {
         return ResponseEntity.ok(tableService.suggestTablesForParty(floorId, partySize));
     }
 
     @PostMapping("/{floorId}/tables/batch")
-    public ResponseEntity<List<TableDto>> saveBatchTables(@PathVariable Integer floorId, @RequestBody List<TableDto> tables) {
+    public ResponseEntity<List<TableDto>> saveBatchTables(@PathVariable Long floorId, @RequestBody List<TableDto> tables) {
         return ResponseEntity.ok(tableService.saveBatchTablesForFloor(floorId, tables));
     }
 }

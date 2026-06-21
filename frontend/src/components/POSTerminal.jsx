@@ -34,6 +34,7 @@ export default function POSTerminal({ menuItems, categories, onOrderPlaced, apiB
 
   // Table Occupied Popup State
   const [occupiedTableMsg, setOccupiedTableMsg] = useState('');
+  const [isOccupiedModalOpen, setIsOccupiedModalOpen] = useState(false);
   
   // Table Allocated Popup State
   const [isAllocatedModalOpen, setIsAllocatedModalOpen] = useState(false);
@@ -569,7 +570,7 @@ export default function POSTerminal({ menuItems, categories, onOrderPlaced, apiB
                           try {
                             const res = await fetch(`${apiBaseUrl}/coupons/validate`, {
                               method: 'POST',
-                              headers: { 'Content-Type': 'application/json' },
+                              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
                               body: JSON.stringify({ code: couponCode })
                             });
                             const data = await res.json();

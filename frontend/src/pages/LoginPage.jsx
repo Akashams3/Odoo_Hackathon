@@ -57,6 +57,9 @@ export default function LoginPage({ apiBaseUrl }) {
         throw new Error(errData.message || 'Sign-in failed. Please try again.');
       }
       const data = await response.json();
+      // Store guest details before login so AuthContext picks them up
+      localStorage.setItem('guestName', custName.trim());
+      localStorage.setItem('guestEmail', custEmail.trim().toLowerCase());
       login(data.token, 'CUSTOMER', data.username);
       navigate('/pos');
     } catch (err) {
