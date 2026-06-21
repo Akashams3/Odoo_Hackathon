@@ -1,0 +1,19 @@
+# Node modules
+node_modules/
+dist/
+
+# Maven/Spring Boot
+target/
+*.jar
+
+# Environment Variables
+.env
+.env.local
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
